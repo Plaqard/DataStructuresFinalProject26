@@ -71,12 +71,21 @@ class BinaryHeap:
                 break
 
     def _sift_down(self, i):
-        # TODO: loop:
-        #   - find the children of i (check they are < len)
-        #   - pick the child that is _higher of the two
-        #   - if that child is _higher than item i, swap and continue from it
-        #   - otherwise stop
-        raise NotImplementedError
+        d = self._data
+        n = len(d)
+        while True:
+            left = 2*i + 1
+            right = 2*i + 2
+            if left >= n:
+                break
+            best = left
+            if right < n and self._higher(d[right], d[left]):
+                best = right
+            if self._higher(d[best], d[i]):
+                d[i], d[best] = d[best], d[i]
+                i = best
+            else:
+                break
 
     def is_valid(self):
         """Check that every item obeys the heap property. Used by the tests."""
@@ -95,7 +104,8 @@ class TopKHeap:
     """
 
     def __init__(self, k):
-        # TODO: raise ValueError if k <= 0
+        if k <= 0:
+            raise ValueError("k must be positive")
         self.k = k
         self._heap = BinaryHeap(min_heap=False)
 
@@ -104,13 +114,18 @@ class TopKHeap:
 
     def offer(self, priority, value=None):
         """Consider an item. Return True if it was kept."""
-        # TODO:
-        #   - fewer than k items: push it
-        #   - otherwise, if it is smaller than the root: replace_root
-        #   - otherwise: reject it
-        raise NotImplementedError
+        if len(self._heap) < self.k:
+            self._heap.push(priority, value)
+            return True
+        if priority < self._heap.peek()[0]:
+            self._heap.replace_root(priority, value)
+            return True
+        return False 
+
+    def worst(self):
+        """The worst (largest) item currently kept. O(1)."""
+        return self._heap.peek()
 
     def results(self):
-        """The kept (priority, value) pairs, best (smallest) first."""
-        # TODO: hint: sorting k items costs O(k log k), which is fine
-        raise NotImplementedError
+        """The kept (priority, value) pairs, best (smallest) first. O(k log k)."""
+        return sorted(self._heap._data, key=lambda item: item[0])
