@@ -1,24 +1,14 @@
-"""Step 1: a binary heap written from scratch, plus a fixed-capacity top-k tracker.
-    uv run python -m unittest discover tests
-"""
-
+"""A binary heap written from scratch, plus a fixed-capacity top-k tracker"""
 
 class BinaryHeap:
-    """Priority queue of (priority, value) pairs.
-
-    min_heap=True  -> pop() returns the SMALLEST priority first.
-    min_heap=False -> pop() returns the LARGEST priority first.
-    """
+    """Priority queue of (priority, value) pairs"""
 
     def __init__(self, min_heap=True):
         self._data = []          # each entry is a (priority, value) tuple
         self._min = min_heap
 
     def _higher(self, a, b):
-        """True if entry a belongs closer to the root than entry b.
-
-        Compare priorities only (a[0] and b[0]): values may not be comparable.
-        """
+        """True if entry a belongs closer to the root than entry b"""
         return a[0]<b[0] if self._min else a[0]>b[0]
 
     def __len__(self):
@@ -28,7 +18,7 @@ class BinaryHeap:
         return len(self._data) == 0
 
     def peek(self):
-        """Return the root (priority, value) without removing it. O(1)."""
+        """Return the root (priority, value) without removing it. O(1)"""
         if self.is_empty():
             raise IndexError("empty heap")
         return self._data[0]
@@ -38,7 +28,7 @@ class BinaryHeap:
         self._sift_up(len(self._data)-1)
 
     def pop(self):
-        """Remove and return the root (priority, value). O(log n)."""
+        """Remove and return the root (priority, value). O(log n)"""
         if self.is_empty():
             raise IndexError("empty heap")
         root = self._data[0]
@@ -49,10 +39,7 @@ class BinaryHeap:
         return root
 
     def replace_root(self, priority, value=None):
-        """Pop the root and push a new item with a single sift-down. O(log n).
-
-        TopKHeap uses this so it doesn't need a separate pop and push.
-        """
+        """Pop the root and push a new item with a single sift-down"""
         if self.is_empty():
             raise IndexError("empty heap")
         root = self._data[0]
@@ -88,7 +75,7 @@ class BinaryHeap:
                 break
 
     def is_valid(self):
-        """Check that every item obeys the heap property. Used by the tests."""
+        """Check that every item obeys the heap property. Used by the tests"""
         for i in range(1, len(self._data)):
             if self._higher(self._data[i], self._data[(i - 1) // 2]):
                 return False
@@ -96,12 +83,7 @@ class BinaryHeap:
 
 
 class TopKHeap:
-    """Keeps the k items with the SMALLEST priority (distance) seen so far.
-
-    Trick: use a MAX-heap of at most k items. Its root is the WORST item kept,
-    so a new item only gets in if it beats the root.
-    Each offer is O(log k), so scanning N items costs O(N log k).
-    """
+    """Keeps the k items with the SMALLEST priority (distance) seen so far"""
 
     def __init__(self, k):
         if k <= 0:
@@ -123,9 +105,9 @@ class TopKHeap:
         return False 
 
     def worst(self):
-        """The worst (largest) item currently kept. O(1)."""
+        """The worst (largest) item currently kept. O(1)"""
         return self._heap.peek()
 
     def results(self):
-        """The kept (priority, value) pairs, best (smallest) first. O(k log k)."""
+        """The kept (priority, value) pairs, best (smallest) first. O(k log k)"""
         return sorted(self._heap._data, key=lambda item: item[0])
