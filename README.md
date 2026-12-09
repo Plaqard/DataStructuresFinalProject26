@@ -25,16 +25,52 @@ uv run python scripts/benchmark_search.py
 uv run python scripts/evaluate.py
 ```
 
-## Results
+## Key points
 
-Time to pick the top 10 out of N distances:
+### Theoretical analysis
+
+N = number of images, k = number of results, d = feature length (512).
+
+| Operation | Time | Extra space |
+|---|---|---|
+| `BinaryHeap` push / pop / replace_root | O(log n) | O(1) |
+| `BinaryHeap` peek | O(1) | O(1) |
+| Computing all N distances (numpy) | O(N·d) | O(N) |
+| Top-k with my `TopKHeap` | O(N log k) | O(k) |
+| Top-k with `heapq.nsmallest` | O(N log k) | O(k) |
+| Top-k with `sorted()[:k]` | O(N log N) | O(N) |
+| Label lookup in the dict (hash table) | O(1) on average | O(N) to store all labels |
+
+The heap only ever holds k items, so each insert costs log k instead of log N. A full sort
+has to order all N distances even though only k of them are needed, and it builds a new
+list of size N. A whole query costs O(N·d + N log k), so for large N the distance step
+dominates.
+
+### Empirical benchmarking
+
+Time to pick the top 10 out of N distances (CIFAR-10 features, best of 5 runs):
 
 | N | my heap | heapq | full sort |
 |---:|---:|---:|---:|
+| 1,000 | 0.16 ms | 0.04 ms | 0.10 ms |
 | 10,000 | 1.5 ms | 0.4 ms | 1.8 ms |
 | 50,000 | 7.6 ms | 1.8 ms | 10.7 ms |
 
+![search benchmark](results/search_benchmark.png)
+
+Bootstrap benchmark: my `BinaryHeap` vs `heapq` vs `sorted()` on 50,000 random numbers:
+
+| Operation | my heap | heapq | sorted() |
+|---|---:|---:|---:|
+| push all N | 12.1 ms | 1.4 ms | n/a |
+| pop all N | 90.2 ms | 8.0 ms | n/a |
+| top 10 | 5.0 ms | 0.27 ms | 4.0 ms |
+
+![heap benchmark](results/heap_benchmark.png)
+
 - My heap is faster than sorting when N is large, as O(N log k) vs O(N log N) predicts.
+  In the bottom-left panel of the search plot, time divided by N log k stays flat.
+- For small N (1,000) sorting is still faster, because `sorted()` runs in C.
 - Changing k from 5 to 100 barely changes the heap's time.
 - `heapq` is about 4× faster than my heap. It uses the same algorithm but is written in C.
 
