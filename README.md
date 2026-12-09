@@ -1,7 +1,7 @@
 # Image Similarity Search & Top-k Retrieval
 
 This project finds the k images in CIFAR-10 that look most similar to a query image. It uses
-a binary heap I wrote from scratch to keep the top k results, which takes O(N log k) time
+a binary heap written from scratch (instead of using `heapq`) to keep the top k results, which takes O(N log k) time
 instead of the O(N log N) needed to sort all the distances.
 
 ## How it works
@@ -43,28 +43,27 @@ top 10 were. Random guessing would get 10%. Colour histograms match colours, not
 so a brown horse on grass also matches brown dogs and deer on grass.
 
 ## Reflection
-I wrote a longer README but neovim destroyed it, I will try to shorten it anyways to save everyone time
+The original project idea was big, I had to shorten it to just using colour histogram distances. The goal of the project
+is to turn images to feature vectors and then compare distances between images to find nearest neighbors.
 
-The original project idea was big, I had to shorten it to just using pixel distances. The goal of the project
-is to turn images to feature vectors and then compare distances betwene images to find nearest neighbors.
-
-Max heap with smallest-k is unintuitive, we want the top of the heap to be the smallest k despite being a max
-heap. That being said, we need the root to be the worst of the k to be able to minimize the number of comparisons.
+Max heap with smallest-k is unintuitive: the heap keeps the k smallest distances, but its root is the largest of
+them, the worst one I'm keeping. That being said, we need the root to be the worst of the k to be able to minimize the number of comparisons.
 I also need to always compare with the "better" child in _sift_down which is a bit counterintuitive as well.
 Popping with one item was an edge case I had to deal with as well.
 
 The results seem to match the Big(O) predictions/calculations I had earlier. k didn't really matter in this case
-as the size of n is large enough such that the size of k has little impact on the compute time. A few surprises:
+because log k is tiny (about 2.3 for k = 5 and 6.6 for k = 100), and most items are rejected after one comparison
+with the root. A few surprises:
 heapq was a lot faster than I thought, though after that experiment in tutorial maybe I shouldn't be as surprised.
 Computing distances also took a lot longer than I thought.
 
-Precision seems to be limited, with 25% of the top 10 in the right class. Really it teaches us that pixel based
-comparisons are not enough to accurately classify objects and encourages us to really delve deeper into neural
-nets and regression in general.
+Precision seems to be limited, with 25% of the top 10 in the right class. Really it teaches us that colour histogram
+comparisons are not enough to find images of the same object, which motivates using CNN features instead.
 
-I used Gemini and Claude as guiding hands; when I got stuck or when I couldn't figure out what I was doing wrong
-it was particularly useful to talk to it about what I should do next or what I should try next. I think this project
-helped me build my own skills in using agents not just as coding machines but more so as personal "consultants" that 
-could advise me whenever I had a problem, making me much more efficient when working without sacrificing on learning.
-Overall I was very happy with what I had made and have seen a case where data structures (particularly heaps and hash
-maps) can be deployed in the field.
+AI use in this project is a bit different because it seems to be allowed for the most part as long as we understand
+the code, so I have used it extensively for this project. Once I had the idea outlined, I talked with Claude about
+implementation details as well as ask it to give me routes to go down. I then spent tons of time conversing with it 
+about the bootstrap project to understand how to build it and we did that slowly together. Once that was done, I had
+it explain how we should proceed step by step, read through the code (particularly the distance code), and 
+then ensured its solutions were right/correct. Finally I allowed it to run some unit tests as well as benchmarks
+for me to test how well my system works.
